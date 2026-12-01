@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+config.json
+screenshots/
+screenshot_tool.log*
+build/
+dist/
+*.spec
+*.exe
+.venv/
+venv/
