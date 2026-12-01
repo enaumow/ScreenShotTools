@@ -9,8 +9,10 @@ from __future__ import annotations
 import re
 import struct
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from typing import List, Tuple
 
 from PIL import Image
 
@@ -22,6 +24,7 @@ from app.config import Config
 from app.hotkey_field import key_name, modifier_name
 from app.hotkeys import HotkeyError, build_combo, normalize, validate
 from app.storage import Storage
+from app.tray import TrayIcon
 
 
 class ConfigTests(unittest.TestCase):
@@ -81,6 +84,19 @@ class ConfigTests(unittest.TestCase):
             self.assertFalse(config.copy_to_clipboard)
             config.update({"copy_to_clipboard": "да"})
             self.assertTrue(config.copy_to_clipboard)
+
+    def test_notifications_are_off_by_default(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "config.json"
+            config = Config.load(path)
+            self.assertFalse(config.show_notifications, "уведомления по умолчанию выключены")
+
+            config.update({"show_notifications": True})
+            config.save()
+            self.assertTrue(Config.load(path).show_notifications)
+
+            config.update({"show_notifications": "нет"})
+            self.assertFalse(config.show_notifications)
 
 
 class StorageTests(unittest.TestCase):
@@ -277,6 +293,37 @@ class ExplorerTests(unittest.TestCase):
             self.assertGreater(hwnd, 0)
             self.assertTrue(path)
             self.assertEqual(path, explorer.normalize_path(path))
+
+
+class NotificationTests(unittest.TestCase):
+    """Всплывающие уведомления трея можно отключить."""
+
+    class _Recorder:
+        def __init__(self) -> None:
+            self.calls: List[Tuple[str, str]] = []
+
+        def notify(self, message: str, title: str = "") -> None:
+            self.calls.append((message, title))
+
+    def _make_tray(self, show: bool) -> Tuple[TrayIcon, "NotificationTests._Recorder"]:
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Config.load(Path(tmp) / "config.json")
+        config.update({"show_notifications": show})
+        app = types.SimpleNamespace(config=config)
+        tray = TrayIcon(app)  # type: ignore[arg-type]
+        recorder = self._Recorder()
+        tray._icon = recorder  # type: ignore[assignment]
+        return tray, recorder
+
+    def test_notification_is_skipped_when_disabled(self) -> None:
+        tray, recorder = self._make_tray(show=False)
+        tray.notify("Снимок сохранён", "ScreenShot Tool")
+        self.assertEqual(recorder.calls, [], "при выключенных уведомлениях трей молчит")
+
+    def test_notification_is_shown_when_enabled(self) -> None:
+        tray, recorder = self._make_tray(show=True)
+        tray.notify("Снимок сохранён", "ScreenShot Tool")
+        self.assertEqual(recorder.calls, [("Снимок сохранён", "ScreenShot Tool")])
 
 
 if __name__ == "__main__":

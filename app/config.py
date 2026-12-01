@@ -28,6 +28,8 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "open_folder_after_save": True,
     # Дополнительно копировать снимок в буфер обмена.
     "copy_to_clipboard": True,
+    # Показывать всплывающие уведомления Windows о снимках.
+    "show_notifications": False,
     # Задержка перед снимком окна (секунды) — чтобы успеть переключиться.
     "window_capture_delay": 1.5,
     # Требовать подтверждения области кнопкой «Сохранить».
@@ -128,6 +130,10 @@ class Config:
         return _as_bool(self._data.get("copy_to_clipboard"), True)
 
     @property
+    def show_notifications(self) -> bool:
+        return _as_bool(self._data.get("show_notifications"), False)
+
+    @property
     def window_capture_delay(self) -> float:
         return _as_float(self._data.get("window_capture_delay"), 1.5, 0.0, 30.0)
 
@@ -162,6 +168,7 @@ class Config:
         data["max_files"] = _as_int(data.get("max_files", 50), 50, 0, 100_000)
         data["open_folder_after_save"] = _as_bool(data.get("open_folder_after_save", True), True)
         data["copy_to_clipboard"] = _as_bool(data.get("copy_to_clipboard", True), True)
+        data["show_notifications"] = _as_bool(data.get("show_notifications", False), False)
         data["region_confirm"] = _as_bool(data.get("region_confirm", False), False)
         data["window_capture_delay"] = _as_float(data.get("window_capture_delay", 1.5), 1.5, 0.0, 30.0)
 

@@ -99,7 +99,18 @@ class TrayIcon:
         except Exception:  # noqa: BLE001
             LOGGER.debug("Не удалось обновить меню трея", exc_info=True)
 
+    def notifications_enabled(self) -> bool:
+        """Включены ли всплывающие уведомления в настройках."""
+        try:
+            return bool(self._app.config.show_notifications)
+        except Exception:  # noqa: BLE001 - конфиг не должен ломать уведомления
+            return False
+
     def notify(self, message: str, title: Optional[str] = None) -> None:
+        """Показывает уведомление, если они не отключены в настройках."""
+        if not self.notifications_enabled():
+            LOGGER.debug("Уведомление отключено в настройках: %s", message)
+            return
         try:
             self._icon.notify(message, title or self._title)
         except Exception:  # noqa: BLE001 - уведомления не критичны

@@ -53,6 +53,7 @@ class SettingsWindow:
         self._delay_var: Optional[tk.DoubleVar] = None
         self._open_var: Optional[tk.BooleanVar] = None
         self._clipboard_var: Optional[tk.BooleanVar] = None
+        self._notify_var: Optional[tk.BooleanVar] = None
         self._confirm_var: Optional[tk.BooleanVar] = None
         self._status_var: Optional[tk.StringVar] = None
         self._status_label: Optional[ttk.Label] = None
@@ -162,6 +163,15 @@ class SettingsWindow:
             container,
             "Открывать папку с выделенным файлом после сохранения",
             self._open_var,
+            row,
+        )
+        row += 1
+
+        self._notify_var = tk.BooleanVar(value=config.show_notifications)
+        self._check(
+            container,
+            "Показывать уведомления Windows о снимках",
+            self._notify_var,
             row,
         )
         row += 1
@@ -379,6 +389,7 @@ class SettingsWindow:
             "window_capture_delay": delay,
             "open_folder_after_save": bool(self._open_var.get()) if self._open_var else True,
             "copy_to_clipboard": bool(self._clipboard_var.get()) if self._clipboard_var else True,
+            "show_notifications": bool(self._notify_var.get()) if self._notify_var else False,
             "region_confirm": bool(self._confirm_var.get()) if self._confirm_var else False,
         }
         return values, errors
